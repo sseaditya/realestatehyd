@@ -3,11 +3,49 @@ export type Segment = "mid" | "premium" | "luxury" | "unknown";
 export type DataConfidence = "high" | "medium" | "estimated" | "low";
 export type SourceType = "official" | "rera" | "listing" | "market";
 export type PricingBasis = "direct" | "estimated";
+export type FieldConfidence = "high" | "medium" | "low";
+export type FieldBasis =
+  | "official"
+  | "rera_gis"
+  | "developer_site"
+  | "listing"
+  | "computed"
+  | "corridor_model"
+  | "heuristic"
+  | "manual_override";
 
 export interface ProjectSource {
   label: string;
   url: string;
   type: SourceType;
+}
+
+export interface ProvenanceField<T> {
+  value: T;
+  basis: FieldBasis;
+  confidence: FieldConfidence;
+  sources: ProjectSource[];
+  lastChecked: string;
+  note?: string;
+  warnings?: string[];
+}
+
+export interface ProjectFields {
+  name: ProvenanceField<string>;
+  developer: ProvenanceField<string>;
+  location: ProvenanceField<string>;
+  corridor: ProvenanceField<string>;
+  lat: ProvenanceField<number>;
+  lng: ProvenanceField<number>;
+  totalUnits: ProvenanceField<number>;
+  status: ProvenanceField<ProjectStatus>;
+  segment: ProvenanceField<Segment>;
+  possessionYear: ProvenanceField<number>;
+  averageFlatPriceCr?: ProvenanceField<number>;
+  priceRangeCr?: ProvenanceField<[number, number]>;
+  pricePerSqft?: ProvenanceField<number>;
+  flatAreaSqft?: ProvenanceField<number>;
+  reraId?: ProvenanceField<string>;
 }
 
 export interface Project {
@@ -29,6 +67,7 @@ export interface Project {
   pricingBasis?: PricingBasis;
   reraId?: string;
   dataConfidence: DataConfidence;
+  fields: ProjectFields;
   sources: ProjectSource[];
   notes: string;
 }

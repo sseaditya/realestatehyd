@@ -10,7 +10,7 @@ import {
   segmentLabel,
   statusLabel,
 } from "./lib/scoring";
-import type { ProjectStatus, ScoredProject, Segment } from "./types";
+import type { ProjectSource, ProjectStatus, ProvenanceField, ScoredProject, Segment } from "./types";
 
 const allStatuses: ProjectStatus[] = ["new_launch", "under_construction", "near_possession", "ready"];
 const allSegments: Segment[] = ["mid", "premium", "luxury", "unknown"];
@@ -300,21 +300,19 @@ function App() {
                 </span>
               </div>
               <div className="detail-grid">
-                <Metric label="Units" value={selectedProject.totalUnits.toLocaleString("en-IN")} />
-                <Metric label="Avg flat" value={formatPrice(selectedProject.averageFlatPriceCr, selectedProject.pricingBasis)} />
-                <Metric label="Per sft" value={formatRate(selectedProject.pricePerSqft, selectedProject.pricingBasis)} />
-                <Metric label="Possession" value={selectedProject.possessionYear.toString()} />
+                <Metric label="Units" value={formatUnits(selectedProject.totalUnits)} field={selectedProject.fields.totalUnits} />
+                <Metric label="Avg flat" value={formatPrice(selectedProject.averageFlatPriceCr)} field={selectedProject.fields.averageFlatPriceCr} />
+                <Metric label="Per sft" value={formatRate(selectedProject.pricePerSqft)} field={selectedProject.fields.pricePerSqft} />
+                <Metric label="Possession" value={selectedProject.possessionYear.toString()} field={selectedProject.fields.possessionYear} />
               </div>
               <div className="detail-grid secondary">
-                <Metric label="Status" value={statusLabel(selectedProject.status)} />
-                <Metric label="Segment" value={segmentLabel(selectedProject.segment)} />
-                <Metric label="Price range" value={formatPriceRange(selectedProject.priceRangeCr, selectedProject.pricingBasis)} />
-                <Metric label="Flat area" value={formatArea(selectedProject.flatAreaSqft, selectedProject.pricingBasis)} />
-                <Metric label="Confidence" value={selectedProject.dataConfidence} />
+                <Metric label="Status" value={statusLabel(selectedProject.status)} field={selectedProject.fields.status} />
+                <Metric label="Segment" value={segmentLabel(selectedProject.segment)} field={selectedProject.fields.segment} />
+                <Metric label="Price range" value={formatPriceRange(selectedProject.priceRangeCr)} field={selectedProject.fields.priceRangeCr} />
+                <Metric label="Flat area" value={formatArea(selectedProject.flatAreaSqft)} field={selectedProject.fields.flatAreaSqft} />
               </div>
-              <p>{selectedProject.notes}</p>
               {selectedProject.reraId ? <p className="rera-note">RERA: {selectedProject.reraId}</p> : null}
-              <p className="market-note">{marketContext.summary}</p>
+              <DataQuality project={selectedProject} />
               <div className="source-list" aria-label="Project sources">
                 <div className="section-title">Sources</div>
                 {selectedProject.sources.map((source) => (
@@ -366,37 +364,117 @@ function SelectedProjectFocus({ project }: { project?: ScoredProject }) {
   return null;
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, field }: { label: string; value: string; field?: ProvenanceField<unknown> }) {
+  const confidence = confidenceLevel(field);
+
   return (
-    <div className="metric">
+    <div className="metric" title={confidence ? `${label}: ${confidence} confidence` : undefined}>
       <span>{label}</span>
-      <strong>{value}</strong>
+      <strong>
+        {field ? <ConfidenceDot confidence={field.confidence} /> : null}
+        {value}
+      </strong>
     </div>
   );
 }
 
-function estimatePrefix(pricingBasis?: ScoredProject["pricingBasis"]) {
-  return pricingBasis === "estimated" ? "Est. " : "";
+function ConfidenceDot({ confidence }: { confidence: ProvenanceField<unknown>["confidence"] }) {
+  return <i className={`confidence-dot ${confidence}`} aria-hidden="true" />;
 }
 
-function formatPrice(value?: number, pricingBasis?: ScoredProject["pricingBasis"]) {
+function confidenceLevel(field?: ProvenanceField<unknown>) {
+  if (!field) return undefined;
+  return field.confidence === "medium" ? "mid" : field.confidence;
+}
+
+function formatUnits(value?: number) {
   if (value === undefined) return "Unavailable";
-  return `${estimatePrefix(pricingBasis)}₹${value.toFixed(value >= 10 ? 0 : 2)} Cr`;
+  return `${value.toLocaleString("en-IN")} units`;
 }
 
-function formatPriceRange(value?: [number, number], pricingBasis?: ScoredProject["pricingBasis"]) {
+function formatPrice(value?: number) {
+  if (value === undefined) return "Unavailable";
+  return `₹${value.toFixed(value >= 10 ? 0 : 2)} Cr`;
+}
+
+function formatPriceRange(value?: [number, number]) {
   if (!value) return "Unavailable";
-  return `${estimatePrefix(pricingBasis)}₹${value[0].toFixed(2)}-${value[1].toFixed(2)} Cr`;
+  return `₹${value[0].toFixed(2)}-${value[1].toFixed(2)} Cr`;
 }
 
-function formatRate(value?: number, pricingBasis?: ScoredProject["pricingBasis"]) {
+function formatRate(value?: number) {
   if (value === undefined) return "Unavailable";
-  return `${estimatePrefix(pricingBasis)}₹${value.toLocaleString("en-IN")}/sft`;
+  return `₹${value.toLocaleString("en-IN")}/sft`;
 }
 
-function formatArea(value?: number, pricingBasis?: ScoredProject["pricingBasis"]) {
+function formatArea(value?: number) {
   if (value === undefined) return "Unavailable";
-  return `${estimatePrefix(pricingBasis)}${value.toLocaleString("en-IN")} sft`;
+  return `${value.toLocaleString("en-IN")} sft`;
+}
+
+function fieldMeta(field?: ProvenanceField<unknown>) {
+  if (!field) return undefined;
+  return `${confidenceLevel(field)} confidence`;
+}
+
+function basisLabel(value: string) {
+  return value.replace(/_/g, " ");
+}
+
+function collectFieldSources(fields: ProvenanceField<unknown>[]) {
+  const byUrl = new Map<string, ProjectSource>();
+  fields.flatMap((field) => field.sources).forEach((source) => {
+    if (!byUrl.has(source.url)) byUrl.set(source.url, source);
+  });
+  return [...byUrl.values()];
+}
+
+function DataQuality({ project }: { project: ScoredProject }) {
+  const rows = [
+    ["Name", project.fields.name],
+    ["Developer", project.fields.developer],
+    ["Location", project.fields.location],
+    ["Corridor", project.fields.corridor],
+    ["Coordinates", project.fields.lat],
+    ["Units", project.fields.totalUnits],
+    ["Status", project.fields.status],
+    ["Possession", project.fields.possessionYear],
+    ["Avg flat", project.fields.averageFlatPriceCr],
+    ["Price range", project.fields.priceRangeCr],
+    ["Per sft", project.fields.pricePerSqft],
+    ["Flat area", project.fields.flatAreaSqft],
+    ["Segment", project.fields.segment],
+  ].filter(([, field]) => field) as [string, ProvenanceField<unknown>][];
+
+  return (
+    <section className="data-quality" aria-label="Data quality">
+      <div className="section-title">Data quality</div>
+      <div className="quality-list">
+        {rows.map(([label, field]) => {
+          const sources = collectFieldSources([field]);
+          return (
+            <div className={`quality-row ${field.confidence}`} key={label}>
+              <div>
+                <strong>{label}</strong>
+                <span>{basisLabel(field.basis)} · {field.confidence} confidence</span>
+                {field.note ? <p>{field.note}</p> : null}
+                {field.warnings?.map((warning) => <p className="warning" key={warning}>{warning}</p>)}
+              </div>
+              {sources.length > 0 ? (
+                <div className="quality-sources">
+                  {sources.map((source) => (
+                    <a key={`${label}-${source.url}`} href={source.url} target="_blank" rel="noreferrer">
+                      {source.type}
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 const quartileTones = [
@@ -424,7 +502,7 @@ function createQuartileToneScale(projects: ScoredProject[]) {
 function formatRankingSummary(project: ScoredProject) {
   const priceSummary =
     project.averageFlatPriceCr !== undefined && project.pricePerSqft !== undefined
-      ? `${formatPrice(project.averageFlatPriceCr, project.pricingBasis)} avg flat · ${formatRate(project.pricePerSqft, project.pricingBasis)}`
+      ? `${formatPrice(project.averageFlatPriceCr)} avg flat · ${formatRate(project.pricePerSqft)}`
       : "Pricing not sourced";
 
   return `${priceSummary} · ${project.rankReason}`;
@@ -461,17 +539,16 @@ function SelectedProjectPopup({ project }: { project?: ScoredProject }) {
           <strong>${escapeHtml(project.name)}</strong>
           <span>${escapeHtml(project.developer)}</span>
           <dl>
-            <div><dt>Units</dt><dd>${project.totalUnits.toLocaleString("en-IN")}</dd></div>
-            <div><dt>Avg flat</dt><dd>${formatPrice(project.averageFlatPriceCr, project.pricingBasis)}</dd></div>
-            <div><dt>Per sft</dt><dd>${formatRate(project.pricePerSqft, project.pricingBasis)}</dd></div>
-            <div><dt>Price range</dt><dd>${formatPriceRange(project.priceRangeCr, project.pricingBasis)}</dd></div>
-            <div><dt>Flat area</dt><dd>${formatArea(project.flatAreaSqft, project.pricingBasis)}</dd></div>
-            <div><dt>Status</dt><dd>${statusLabel(project.status)}</dd></div>
-            <div><dt>Segment</dt><dd>${segmentLabel(project.segment)}</dd></div>
-            <div><dt>Possession</dt><dd>${project.possessionYear}</dd></div>
+            ${popupMetric("Units", formatUnits(project.totalUnits), project.fields.totalUnits)}
+            ${popupMetric("Avg flat", formatPrice(project.averageFlatPriceCr), project.fields.averageFlatPriceCr)}
+            ${popupMetric("Per sft", formatRate(project.pricePerSqft), project.fields.pricePerSqft)}
+            ${popupMetric("Price range", formatPriceRange(project.priceRangeCr), project.fields.priceRangeCr)}
+            ${popupMetric("Flat area", formatArea(project.flatAreaSqft), project.fields.flatAreaSqft)}
+            <div title="${escapeHtml(fieldMeta(project.fields.status) ?? "")}"><dt>Status</dt><dd>${statusLabel(project.status)}</dd></div>
+            <div title="${escapeHtml(fieldMeta(project.fields.segment) ?? "")}"><dt>Segment</dt><dd>${segmentLabel(project.segment)}</dd></div>
+            <div title="${escapeHtml(fieldMeta(project.fields.possessionYear) ?? "")}"><dt>Possession</dt><dd>${project.possessionYear}</dd></div>
             <div><dt>Score</dt><dd>${project.score}</dd></div>
           </dl>
-          <p>${escapeHtml(project.notes)}</p>
           ${project.reraId ? `<span class="popup-rera">RERA: ${escapeHtml(project.reraId)}</span>` : ""}
           <a href="${escapeHtml(project.sources[0]?.url ?? marketContext.sourceUrl)}" target="_blank" rel="noreferrer">Primary source</a>
         </div>`,
@@ -485,6 +562,14 @@ function SelectedProjectPopup({ project }: { project?: ScoredProject }) {
   }, [map, project]);
 
   return null;
+}
+
+function popupMetric(label: string, value: string, field?: ProvenanceField<unknown>) {
+  const confidence = field ? field.confidence : undefined;
+  const title = fieldMeta(field) ?? "";
+  const dot = confidence ? `<i class="confidence-dot ${confidence}" aria-hidden="true"></i>` : "";
+
+  return `<div title="${escapeHtml(title)}"><dt>${escapeHtml(label)}</dt><dd>${dot}${escapeHtml(value)}</dd></div>`;
 }
 
 export default App;

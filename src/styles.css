@@ -144,13 +144,37 @@ h2 {
 }
 
 .metric strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin-top: 4px;
   overflow: hidden;
   font-size: 0.98rem;
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.confidence-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  box-shadow: 0 0 0 2px rgba(31, 40, 38, 0.08);
+}
+
+.confidence-dot.high {
+  background: var(--green);
+}
+
+.confidence-dot.medium {
+  background: var(--amber);
+}
+
+.confidence-dot.low {
+  background: var(--red);
 }
 
 .filters,
@@ -330,6 +354,9 @@ select {
   right: 18px;
   bottom: 18px;
   width: min(620px, calc(100% - 36px));
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 18px;
   border: 1px solid rgba(23, 32, 42, 0.12);
   border-radius: 8px;
@@ -368,8 +395,89 @@ select {
   font-weight: 900;
 }
 
-.market-note {
-  font-size: 0.9rem;
+.data-quality {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.quality-list {
+  display: grid;
+  gap: 7px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.quality-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.quality-row.high {
+  border-left-color: var(--green);
+}
+
+.quality-row.medium {
+  border-left-color: var(--amber);
+}
+
+.quality-row.low {
+  border-left-color: var(--red);
+}
+
+.quality-row strong,
+.quality-row span {
+  display: block;
+}
+
+.quality-row strong {
+  font-size: 0.82rem;
+}
+
+.quality-row span {
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.quality-row p {
+  margin: 5px 0 0;
+  color: #4b5855;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.quality-row .warning {
+  color: var(--red);
+  font-weight: 800;
+}
+
+.quality-sources {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.quality-sources a {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: #0f5d56;
+  background: #f8f4ed;
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-decoration: none;
+  text-transform: uppercase;
 }
 
 .source-list {
@@ -447,6 +555,10 @@ select {
 }
 
 .popup-card dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
   margin: 0;
   font-weight: 900;
   text-align: right;

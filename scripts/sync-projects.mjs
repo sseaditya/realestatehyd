@@ -7,6 +7,7 @@ const SOURCE_URL = "https://rerait.telangana.gov.in/GIS/getData.ashx?GetMapData=
 const TGRERA_SEARCH_URL = "https://rerait.telangana.gov.in/SearchList/Search";
 const OUTPUT_PATH = "src/data/projects.generated.json";
 const TARGET_COUNT = 300;
+const LAST_CHECKED = new Date().toISOString().slice(0, 10);
 
 const TARGET_DISTRICTS = new Set(["Hyderabad", "Ranga Reddy", "Medchal-Malkajgiri", "Sangareddy"]);
 
@@ -446,6 +447,83 @@ function sourceForRera(row) {
   };
 }
 
+function sourceForMarket(label) {
+  return {
+    label,
+    url: SOURCE_URL,
+    type: "market",
+  };
+}
+
+function field(value, basis, confidence, sources, note, warnings = []) {
+  return {
+    value,
+    basis,
+    confidence,
+    sources,
+    lastChecked: LAST_CHECKED,
+    ...(note ? { note } : {}),
+    ...(warnings.length > 0 ? { warnings } : {}),
+  };
+}
+
+function deriveRowConfidence(fields) {
+  const confidenceRank = { high: 3, medium: 2, low: 1 };
+  const values = Object.values(fields)
+    .filter(Boolean)
+    .map((item) => item.confidence);
+  const minimum = Math.min(...values.map((confidence) => confidenceRank[confidence] ?? 1));
+
+  if (minimum >= 3) return "high";
+  if (minimum >= 2) return "medium";
+  return "low";
+}
+
+function coordinateWarnings(lat, lng, sourceKind, corridor, location) {
+  const warnings = [];
+  if (Math.abs(lat - 18.1124372) < 0.0001 && Math.abs(lng - 79.0192997) < 0.0001) {
+    warnings.push("Coordinate matches a known TGRERA placeholder and should not be treated as a parcel pin.");
+  }
+  if (Math.abs(lat - 1) < 0.0001 && Math.abs(lng - 4) < 0.0001) {
+    warnings.push("Coordinate matches a known invalid placeholder.");
+  }
+  if (!validCoordinate(lat, lng)) {
+    warnings.push("Coordinate is outside the configured Hyderabad validation box.");
+  }
+  if (sourceKind !== "rera_gis") {
+    warnings.push("Coordinate is not from the live TGRERA GIS feed; verify before parcel-level use.");
+  }
+  if (!corridorLooksConsistent(corridor, location)) {
+    warnings.push(`Coordinate/locality may not align cleanly with the inferred ${corridor} corridor.`);
+  }
+  return warnings;
+}
+
+function corridorLooksConsistent(corridor, text) {
+  const normalizedText = compact(text);
+  const rule = CORRIDOR_RULES.find(([name]) => name === corridor);
+  return !rule || rule[1].test(normalizedText) || corridor === "Other Hyderabad";
+}
+
+function addDuplicateCoordinateWarnings(projects) {
+  const byCoordinate = new Map();
+  for (const project of projects) {
+    const key = `${project.lat.toFixed(4)},${project.lng.toFixed(4)}`;
+    const matches = byCoordinate.get(key) ?? [];
+    matches.push(project);
+    byCoordinate.set(key, matches);
+  }
+
+  for (const matches of byCoordinate.values()) {
+    if (matches.length < 2) continue;
+    const warning = `Coordinate is shared with ${matches.length - 1} other selected project(s) after 4-decimal rounding.`;
+    for (const project of matches) {
+      project.fields.lat.warnings = [...(project.fields.lat.warnings ?? []), warning];
+      project.fields.lng.warnings = [...(project.fields.lng.warnings ?? []), warning];
+    }
+  }
+}
+
 function projectIdentity(project) {
   return project.reraId ? `rera:${normalizeName(project.reraId)}` : `name:${normalizeName(project.name)}`;
 }
@@ -473,6 +551,21 @@ function supplementalToProject(item) {
       type: "listing",
     },
   ];
+  const coordinateNote = "Supplemental coordinate is carried from listing/manual project research because the live TGRERA GIS feed omitted the project or exposed unusable coordinates.";
+  const priceSources = directPrice ? sources : [];
+  const fields = {
+    name: field(item.name, "listing", "medium", sources, "Project name is from the supplemental listing/source record."),
+    developer: field(item.developer, "listing", "medium", sources, "Developer is from supplemental listing/source research."),
+    location: field(item.location, "listing", "medium", sources, "Location is from supplemental listing/source research."),
+    corridor: field(item.corridor, "heuristic", "low", sources, "Corridor is manually assigned from the project locality for map grouping."),
+    lat: field(item.lat, "manual_override", "medium", sources, coordinateNote, coordinateWarnings(item.lat, item.lng, "manual_override", item.corridor, item.location)),
+    lng: field(item.lng, "manual_override", "medium", sources, coordinateNote, coordinateWarnings(item.lat, item.lng, "manual_override", item.corridor, item.location)),
+    totalUnits: field(item.totalUnits, "listing", "medium", sources, "Unit count comes from supplemental listing/source research and should be rechecked against official approvals where possible."),
+    status: field(item.status, "listing", "medium", sources, "Status comes from supplemental listing/source research."),
+    segment: field(segment, directPrice ? "computed" : "heuristic", directPrice ? "medium" : "low", priceSources, directPrice ? "Segment is computed from sourced average flat price." : "Segment is unknown because no defensible price source is available."),
+    possessionYear: field(item.possessionYear, "listing", "medium", sources, "Possession year comes from supplemental listing/source research."),
+    ...(item.reraId ? { reraId: field(item.reraId, "listing", "medium", sources, "RERA ID is from supplemental listing/source research.") } : {}),
+  };
 
   const project = {
     id: `${slugify(item.name)}-${normalizeName(item.reraId) || "supplemental"}`,
@@ -487,7 +580,8 @@ function supplementalToProject(item) {
     segment,
     possessionYear: item.possessionYear,
     reraId: item.reraId,
-    dataConfidence: directPrice ? "medium" : "low",
+    dataConfidence: "low",
+    fields,
     sources,
     notes: directPrice
       ? "Supplemental project added because the TGRERA GIS map feed either omitted it or exposed unusable coordinates. Price range comes from existing listing research; per-sft rate is computed as flat cost divided by flat area."
@@ -500,7 +594,12 @@ function supplementalToProject(item) {
     project.pricePerSqft = pricePerSqft;
     project.flatAreaSqft = directPrice.flatAreaSqft;
     project.pricingBasis = "direct";
+    project.fields.averageFlatPriceCr = field(directPrice.flatCostCr, "listing", "medium", priceSources, "Average flat price comes from listing research.");
+    project.fields.priceRangeCr = field(directPrice.range, "listing", "medium", priceSources, "Price range comes from listing research.");
+    project.fields.flatAreaSqft = field(directPrice.flatAreaSqft, "listing", "medium", priceSources, "Representative flat area comes from listing research.");
+    project.fields.pricePerSqft = field(pricePerSqft, "computed", "medium", priceSources, "Computed as average flat price divided by representative flat area.");
   }
+  project.dataConfidence = deriveRowConfidence(project.fields);
 
   return project;
 }
@@ -521,6 +620,8 @@ function toProject(row, index) {
   const location = inferLocation(row);
   const applicationNo = compact(row.Application_No);
   const sources = [sourceForRera(row)];
+  const reraSource = sources[0];
+  const marketSource = sourceForMarket(`${corridor} pricing estimate`);
 
   if (directPrice) {
     sources.push({
@@ -529,12 +630,25 @@ function toProject(row, index) {
       type: "listing",
     });
   } else {
-    sources.push({
-      label: `${corridor} pricing estimate`,
-      url: SOURCE_URL,
-      type: "market",
-    });
+    sources.push(marketSource);
   }
+  const priceSources = directPrice ? [sources[1]] : [marketSource];
+  const coordinateNote = "Coordinate is from the live TGRERA GIS feed and passed placeholder/bounding-box validation.";
+  const fields = {
+    name: field(name, "rera_gis", "high", [reraSource], "Project name is from the live TGRERA GIS feed."),
+    developer: inferDeveloper(row).startsWith("TG RERA promoter")
+      ? field(inferDeveloper(row), "heuristic", "low", [reraSource], "Developer name is not exposed by the public GIS feed; this is a promoter user ID fallback.")
+      : field(inferDeveloper(row), "heuristic", "low", [reraSource], "Developer is inferred from the project name because the public GIS feed does not expose promoter name."),
+    location: field(location, "rera_gis", "high", [reraSource], "Location is from TGRERA GIS locality/village/taluka/district fields."),
+    corridor: field(corridor, "heuristic", "low", [reraSource], "Corridor is inferred from TGRERA locality text using configured corridor keyword rules."),
+    lat: field(Number(row.lat), "rera_gis", "high", [reraSource], coordinateNote, coordinateWarnings(Number(row.lat), Number(row.lng), "rera_gis", corridor, textFor(row))),
+    lng: field(Number(row.lng), "rera_gis", "high", [reraSource], coordinateNote, coordinateWarnings(Number(row.lat), Number(row.lng), "rera_gis", corridor, textFor(row))),
+    totalUnits: field(totalUnits, "heuristic", "low", [reraSource], "Estimated because the public TGRERA GIS feed does not expose unit counts. Heuristic uses corridor base, inferred segment, large-project name cues, and GIS row id."),
+    status: field(status, "heuristic", "low", [reraSource], "Estimated from the numeric range of the RERA application number; verify against the project certificate before operational use."),
+    segment: field(segment, directPrice ? "computed" : "corridor_model", directPrice ? "medium" : "low", priceSources, directPrice ? "Segment is computed from listing-backed average flat price." : "Segment is computed from corridor-model estimated average flat price."),
+    possessionYear: field(possessionYear, "heuristic", "low", [reraSource], "Estimated from inferred status and RERA application-number range; verify against certificate or developer source."),
+    reraId: field(applicationNo, "rera_gis", "high", [reraSource], "RERA ID is from the live TGRERA GIS feed."),
+  };
 
   const project = {
     id: `${slugify(name) || "tgrera-project"}-${applicationNo.toLowerCase() || index + 1}`,
@@ -549,7 +663,8 @@ function toProject(row, index) {
     segment,
     possessionYear,
     reraId: applicationNo,
-    dataConfidence: directPrice ? "medium" : "estimated",
+    dataConfidence: "low",
+    fields,
     sources,
     notes: directPrice
       ? `TGRERA map record matched to existing flat cost and area research; per-sft rate is computed as flat cost divided by flat area. Total units are estimated because the public GIS feed does not expose unit counts.`
@@ -562,13 +677,22 @@ function toProject(row, index) {
     project.pricePerSqft = pricePerSqft;
     project.flatAreaSqft = directPrice.flatAreaSqft;
     project.pricingBasis = "direct";
+    project.fields.averageFlatPriceCr = field(directPrice.flatCostCr, "listing", "medium", priceSources, "Average flat price comes from listing research matched to this RERA project.");
+    project.fields.priceRangeCr = field(directPrice.range, "listing", "medium", priceSources, "Price range comes from listing research matched to this RERA project.");
+    project.fields.flatAreaSqft = field(directPrice.flatAreaSqft, "listing", "medium", priceSources, "Representative flat area comes from listing research matched to this RERA project.");
+    project.fields.pricePerSqft = field(pricePerSqft, "computed", "medium", priceSources, "Computed as average flat price divided by representative flat area.");
   } else {
     project.averageFlatPriceCr = estimatedPrice.averageFlatPriceCr;
     project.priceRangeCr = estimatedPrice.priceRangeCr;
     project.pricePerSqft = pricePerSqft;
     project.flatAreaSqft = estimatedPrice.flatAreaSqft;
     project.pricingBasis = "estimated";
+    project.fields.averageFlatPriceCr = field(estimatedPrice.averageFlatPriceCr, "corridor_model", "low", priceSources, `Estimated from ${corridor} corridor rate bands, inferred flat size, developer/project cues, and construction status.`);
+    project.fields.priceRangeCr = field(estimatedPrice.priceRangeCr, "corridor_model", "low", priceSources, `Estimated from ${corridor} corridor low/high rate bands and inferred area range.`);
+    project.fields.flatAreaSqft = field(estimatedPrice.flatAreaSqft, "corridor_model", "low", priceSources, `Estimated from the ${corridor} area model and inferred size segment.`);
+    project.fields.pricePerSqft = field(pricePerSqft, "computed", "low", priceSources, "Computed from estimated average flat price and estimated flat area.");
   }
+  project.dataConfidence = deriveRowConfidence(project.fields);
 
   return project;
 }
@@ -580,13 +704,29 @@ function validate(projects) {
 
   const ids = new Set();
   const identities = new Set();
+  const fieldKeys = [
+    "name",
+    "developer",
+    "location",
+    "corridor",
+    "lat",
+    "lng",
+    "totalUnits",
+    "status",
+    "segment",
+    "possessionYear",
+  ];
   for (const project of projects) {
-    const required = ["id", "name", "developer", "location", "corridor", "lat", "lng", "totalUnits", "status", "segment", "possessionYear", "dataConfidence", "sources", "notes"];
+    const required = ["id", "name", "developer", "location", "corridor", "lat", "lng", "totalUnits", "status", "segment", "possessionYear", "dataConfidence", "fields", "sources", "notes"];
     for (const key of required) {
       if (project[key] === undefined || project[key] === null || project[key] === "") {
         throw new Error(`${project.name || project.id} is missing ${key}`);
       }
     }
+    for (const key of fieldKeys) {
+      validateField(project, key, project[key]);
+    }
+    if (project.reraId) validateField(project, "reraId", project.reraId);
     if (ids.has(project.id)) throw new Error(`Duplicate project id: ${project.id}`);
     ids.add(project.id);
     const identity = projectIdentity(project);
@@ -605,6 +745,9 @@ function validate(projects) {
       throw new Error(`${project.name} has incomplete pricing fields`);
     }
     if (hasAllPrice) {
+      for (const key of ["averageFlatPriceCr", "priceRangeCr", "pricePerSqft", "flatAreaSqft"]) {
+        validateField(project, key, project[key]);
+      }
       if (project.priceRangeCr.length !== 2 || project.priceRangeCr[0] <= 0 || project.priceRangeCr[1] < project.priceRangeCr[0]) {
         throw new Error(`${project.name} has invalid price range values: ${project.priceRangeCr.join("-")}`);
       }
@@ -615,6 +758,36 @@ function validate(projects) {
       if (project.pricePerSqft !== expectedRate) {
         throw new Error(`${project.name} per-sft rate must equal flat cost divided by flat area`);
       }
+      const rateField = project.fields.pricePerSqft;
+      if (rateField.basis !== "computed") {
+        throw new Error(`${project.name} pricePerSqft must have computed provenance`);
+      }
+      const expectedConfidence = project.pricingBasis === "direct" ? "medium" : "low";
+      if (rateField.confidence !== expectedConfidence) {
+        throw new Error(`${project.name} pricePerSqft confidence must be ${expectedConfidence}`);
+      }
+    }
+  }
+}
+
+function validateField(project, key, expectedValue) {
+  const provenance = project.fields[key];
+  if (!provenance) {
+    throw new Error(`${project.name || project.id} is missing provenance for ${key}`);
+  }
+  if (provenance.value === undefined || provenance.value === null || provenance.value === "") {
+    throw new Error(`${project.name || project.id} has empty provenance value for ${key}`);
+  }
+  if (JSON.stringify(provenance.value) !== JSON.stringify(expectedValue)) {
+    throw new Error(`${project.name || project.id} ${key} top-level value does not match provenance value`);
+  }
+  if (!provenance.basis || !provenance.confidence || !provenance.lastChecked || !Array.isArray(provenance.sources)) {
+    throw new Error(`${project.name || project.id} has incomplete provenance metadata for ${key}`);
+  }
+  if (provenance.basis !== "heuristic" && provenance.basis !== "corridor_model") {
+    const hasUrl = provenance.sources.some((source) => compact(source.url).length > 0);
+    if (!hasUrl) {
+      throw new Error(`${project.name || project.id} ${key} has sourced basis ${provenance.basis} without source URL`);
     }
   }
 }
@@ -635,6 +808,7 @@ async function main() {
     .slice(0, TARGET_COUNT - supplementalProjects.length)
     .map(({ row }, index) => toProject(row, index));
   const candidates = [...supplementalProjects, ...gisProjects];
+  addDuplicateCoordinateWarnings(candidates);
 
   validate(candidates);
 
