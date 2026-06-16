@@ -312,6 +312,7 @@ function App() {
                 <Metric label="Flat area" value={formatArea(selectedProject.flatAreaSqft)} field={selectedProject.fields.flatAreaSqft} />
               </div>
               {selectedProject.reraId ? <p className="rera-note">RERA: {selectedProject.reraId}</p> : null}
+              <ConfidenceSummary project={selectedProject} />
               <DataQuality project={selectedProject} />
               <div className="source-list" aria-label="Project sources">
                 <div className="section-title">Sources</div>
@@ -427,6 +428,50 @@ function collectFieldSources(fields: ProvenanceField<unknown>[]) {
     if (!byUrl.has(source.url)) byUrl.set(source.url, source);
   });
   return [...byUrl.values()];
+}
+
+function formatFieldValue(value: unknown) {
+  return Array.isArray(value) ? value.join(" - ") : String(value);
+}
+
+function fieldLabel(value: string) {
+  return basisLabel(value).replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function ConfidenceSummary({ project }: { project: ScoredProject }) {
+  const rows = [
+    ["Identity", project.confidence?.identity ?? "low"],
+    ["Location", project.confidence?.location ?? "low"],
+    ["Pricing", project.confidence?.pricing ?? "low"],
+    ["Scale", project.confidence?.scale ?? "low"],
+    ["Ranking", project.confidence?.ranking ?? "low"],
+  ];
+
+  return (
+    <section className="confidence-summary" aria-label="Confidence summary">
+      {rows.map(([label, band]) => (
+        <div className={`confidence-pill ${band}`} key={label}>
+          <span>{label}</span>
+          <strong>{band}</strong>
+        </div>
+      ))}
+      {project.dataMismatches?.length ? (
+        <div className="mismatch-list">
+          {project.dataMismatches.map((item) => {
+            const field = project.fields[item.field as keyof typeof project.fields];
+            const confidence = field?.confidence ?? (item.severity === "material" ? "low" : "medium");
+            return (
+              <div className="mismatch-row" key={`${item.field}-${item.sourceUrl}`}>
+                <span>{fieldLabel(String(item.field))}</span>
+                <strong>{formatFieldValue(item.verifiedValue)}</strong>
+                <em>{confidence} confidence</em>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 function DataQuality({ project }: { project: ScoredProject }) {

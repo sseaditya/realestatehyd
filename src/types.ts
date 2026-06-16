@@ -4,8 +4,10 @@ export type DataConfidence = "high" | "medium" | "estimated" | "low";
 export type SourceType = "official" | "rera" | "listing" | "market";
 export type PricingBasis = "direct" | "estimated";
 export type FieldConfidence = "high" | "medium" | "low";
+export type ConfidenceBand = "high" | "medium" | "low";
 export type FieldBasis =
   | "official"
+  | "rera"
   | "rera_gis"
   | "developer_site"
   | "listing"
@@ -18,6 +20,8 @@ export interface ProjectSource {
   label: string;
   url: string;
   type: SourceType;
+  sourceDate?: string;
+  sourceDomain?: string;
 }
 
 export interface ProvenanceField<T> {
@@ -48,6 +52,43 @@ export interface ProjectFields {
   reraId?: ProvenanceField<string>;
 }
 
+export interface ProjectConfidenceBreakdown {
+  identity: ConfidenceBand;
+  location: ConfidenceBand;
+  pricing: ConfidenceBand;
+  scale: ConfidenceBand;
+  ranking: ConfidenceBand;
+}
+
+export interface VerifiedProjectFacts {
+  sourceClass: "official" | "rera" | "listing";
+  sourceDate: string;
+  sourceUrl: string;
+  sourceDomain: string;
+  developer?: string;
+  tgreraProjectName?: string;
+  totalUnits?: number;
+  landAreaAcres?: number;
+  buildings?: number;
+  towers?: number;
+  configurations?: string[];
+  sizeRangeSqft?: [number, number];
+  priceRangeCr?: [number, number];
+  pricePerSqft?: number;
+  possessionMonth?: string;
+  possessionYear?: number;
+  status?: ProjectStatus;
+  flatAreaSqft?: number;
+}
+
+export interface DataMismatch {
+  field: keyof ProjectFields | "pricePerSqft";
+  generatedValue: string | number | [number, number];
+  verifiedValue: string | number | [number, number];
+  sourceUrl: string;
+  severity: "info" | "material";
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -67,6 +108,9 @@ export interface Project {
   pricingBasis?: PricingBasis;
   reraId?: string;
   dataConfidence: DataConfidence;
+  confidence: ProjectConfidenceBreakdown;
+  verifiedFacts?: VerifiedProjectFacts;
+  dataMismatches?: DataMismatch[];
   fields: ProjectFields;
   sources: ProjectSource[];
   notes: string;

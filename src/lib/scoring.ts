@@ -33,25 +33,30 @@ export function distanceKm(a: Project, b: Project) {
 }
 
 export function scoreProjects(projects: Project[]): ScoredProject[] {
-  const maxUnits = Math.max(...projects.map((project) => project.totalUnits));
+  const maxUnits = Math.max(...projects.map((project) => effectiveUnits(project)));
 
   return projects
     .map((project) => {
       const nearby = projects.filter(
         (candidate) => candidate.id !== project.id && distanceKm(project, candidate) <= 4,
       );
-      const clusterUnits = nearby.reduce((sum, candidate) => sum + candidate.totalUnits, 0);
-      const unitScore = (project.totalUnits / maxUnits) * 55;
-      const priceScore = priceFitScore(project.averageFlatPriceCr);
-      const clusterScore = Math.min(clusterUnits / 9000, 1) * 12;
+      const clusterUnits = nearby.reduce((sum, candidate) => sum + effectiveUnits(candidate), 0);
+      const unitScore = (effectiveUnits(project) / maxUnits) * 42;
+      const priceScore = priceFitScore(project.averageFlatPriceCr) * fieldConfidenceWeight(project.fields.averageFlatPriceCr);
+      const clusterScore = Math.min(clusterUnits / 9000, 1) * 10;
+      const statusScore = statusWeight[project.status] * fieldConfidenceWeight(project.fields.status);
+      const segmentScore = segmentWeight[project.segment] * fieldConfidenceWeight(project.fields.segment);
+      const developerScore = developerStrengthScore(project);
+      const confidenceScore = rankingConfidenceScore(project);
       const score = Math.round(
-        unitScore + priceScore + clusterScore + statusWeight[project.status] + segmentWeight[project.segment],
+        unitScore + priceScore + clusterScore + statusScore + segmentScore + developerScore + confidenceScore,
       );
 
       const reasonParts = [
-        `${project.totalUnits.toLocaleString("en-IN")} units`,
+        `${project.totalUnits.toLocaleString("en-IN")} units${project.fields.totalUnits.confidence === "low" ? " est." : ""}`,
         priceFitReason(project.averageFlatPriceCr),
         project.status === "near_possession" ? "handover window is close" : statusLabel(project.status),
+        `${project.confidence?.ranking ?? "low"} confidence`,
       ];
 
       if (project.segment !== "unknown") {
@@ -80,6 +85,38 @@ function priceFitScore(averageFlatPriceCr?: number) {
   if (averageFlatPriceCr === undefined) return 0;
   const distanceFromTarget = Math.abs(averageFlatPriceCr - targetFlatPriceCr);
   return Math.max(0, 1 - distanceFromTarget / priceFitToleranceCr) * 25;
+}
+
+function confidenceWeight(confidence?: string) {
+  if (confidence === "high") return 1;
+  if (confidence === "medium") return 0.82;
+  return 0.55;
+}
+
+function fieldConfidenceWeight(field?: Project["fields"][keyof Project["fields"]]) {
+  return confidenceWeight(field?.confidence);
+}
+
+function effectiveUnits(project: Project) {
+  return project.totalUnits * fieldConfidenceWeight(project.fields.totalUnits);
+}
+
+function developerStrengthScore(project: Project) {
+  const knownDeveloper = !/^TG RERA promoter/i.test(project.developer);
+  const sourceScore = fieldConfidenceWeight(project.fields.developer);
+  const brandScore = /prestige|my home|aparna|rajapushpa|ramky|lansum|casagrand|sumadhura|auro|godrej|pacifica/i.test(project.developer)
+    ? 5
+    : knownDeveloper
+      ? 2.5
+      : 0;
+
+  return brandScore * sourceScore;
+}
+
+function rankingConfidenceScore(project: Project) {
+  const rankingScore = confidenceWeight(project.confidence?.ranking) * 4;
+  const verifiedFreshnessScore = project.verifiedFacts?.sourceDate ? 2 : 0;
+  return rankingScore + verifiedFreshnessScore;
 }
 
 function priceFitReason(averageFlatPriceCr?: number) {

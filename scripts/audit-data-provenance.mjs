@@ -22,6 +22,14 @@ const displayedFields = [
 const summary = {};
 const missing = [];
 const warnings = [];
+const confidenceBreakdown = {
+  identity: { high: 0, medium: 0, low: 0 },
+  location: { high: 0, medium: 0, low: 0 },
+  pricing: { high: 0, medium: 0, low: 0 },
+  scale: { high: 0, medium: 0, low: 0 },
+  ranking: { high: 0, medium: 0, low: 0 },
+};
+const mismatches = [];
 
 for (const project of projects) {
   for (const key of displayedFields) {
@@ -38,12 +46,26 @@ for (const project of projects) {
       warnings.push({ project: project.name, field: key, warnings: field.warnings });
     }
   }
+  for (const key of Object.keys(confidenceBreakdown)) {
+    const band = project.confidence?.[key];
+    if (!band) {
+      missing.push(`${project.name}: confidence.${key}`);
+      continue;
+    }
+    confidenceBreakdown[key][band] += 1;
+  }
+  if (project.dataMismatches?.length) {
+    mismatches.push(...project.dataMismatches.map((item) => ({ project: project.name, ...item })));
+  }
 }
 
 console.log(JSON.stringify({
   projects: projects.length,
   missingProvenance: missing,
   confidenceByField: summary,
+  confidenceBreakdown,
+  verifiedFacts: projects.filter((project) => project.verifiedFacts).length,
+  materialMismatches: mismatches,
   coordinateWarnings: warnings.filter((item) => item.field === "lat" || item.field === "lng").slice(0, 40),
 }, null, 2));
 

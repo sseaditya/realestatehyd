@@ -61,6 +61,211 @@ const DIRECT_PRICE_OVERRIDES = [
   { names: ["aparna cyber star"], range: [0.93, 1.32], flatCostCr: 1.14, flatAreaSqft: 1584, label: "Existing verified flat cost and area research" },
 ];
 
+const VERIFIED_PROJECT_FACTS = [
+  {
+    reraIds: ["P01100004593"],
+    names: ["my home sayuk"],
+    sourceClass: "listing",
+    sourceDate: "2026-06-15",
+    sourceUrl: "https://www.squareyards.com/hyderabad-residential-property/my-home-sayuk/159222/project",
+    facts: {
+      developer: "My Home Group",
+      totalUnits: 3780,
+      landAreaAcres: 25.37,
+      configurations: ["2 BHK", "3 BHK"],
+      sizeRangeSqft: [1355, 2262],
+      priceRangeCr: [1.39, 2.32],
+      pricePerSqft: 10250,
+      flatAreaSqft: 1806,
+      possessionMonth: "Oct",
+      possessionYear: 2026,
+      status: "under_construction",
+    },
+  },
+  {
+    reraIds: ["P01100007443"],
+    names: ["my home akrida"],
+    sourceClass: "listing",
+    sourceDate: "2026-06-15",
+    sourceUrl: "https://www.squareyards.com/hyderabad-residential-property/my-home-akrida/238930/project",
+    facts: {
+      developer: "My Home Group",
+      totalUnits: 3780,
+      landAreaAcres: 24.99,
+      towers: 12,
+      configurations: ["2 BHK", "3 BHK"],
+      sizeRangeSqft: [1399, 2262],
+      priceRangeCr: [1.11, 1.79],
+      pricePerSqft: 7900,
+      flatAreaSqft: 1815,
+      possessionMonth: "Dec",
+      possessionYear: 2028,
+      status: "under_construction",
+    },
+  },
+  {
+    reraIds: ["P01100006053"],
+    names: ["my home vipina"],
+    sourceClass: "listing",
+    sourceDate: "2026-06-15",
+    sourceUrl: "https://www.squareyards.com/hyderabad-residential-property/my-home-vipina/222699/project",
+    facts: {
+      developer: "My Home Group",
+      totalUnits: 2380,
+      configurations: ["2 BHK", "3 BHK"],
+      sizeRangeSqft: [1290, 2180],
+      priceRangeCr: [1.03, 1.7],
+      flatAreaSqft: 1756,
+      possessionYear: 2027,
+      status: "under_construction",
+    },
+  },
+  {
+    reraIds: ["P02400006812"],
+    names: ["my home apas"],
+    sourceClass: "listing",
+    sourceDate: "2026-06-15",
+    sourceUrl: "https://www.squareyards.com/hyderabad-residential-property/my-home-apas/230371/project",
+    facts: {
+      developer: "My Home Group",
+      totalUnits: 1338,
+      landAreaAcres: 13.52,
+      configurations: ["2 BHK", "3 BHK"],
+      sizeRangeSqft: [2565, 3860],
+      priceRangeCr: [2.8, 4.21],
+      pricePerSqft: 10900,
+      flatAreaSqft: 3213,
+      possessionMonth: "Aug",
+      possessionYear: 2028,
+      status: "under_construction",
+    },
+  },
+  {
+    reraIds: ["P01100006233"],
+    names: ["my home avali"],
+    sourceClass: "listing",
+    sourceDate: "2026-06-15",
+    sourceUrl: "https://www.squareyards.com/hyderabad-residential-property/my-home-avali/225610/project",
+    facts: {
+      developer: "My Home Group",
+      totalUnits: 745,
+      configurations: ["2 BHK", "3 BHK", "4 BHK"],
+      priceRangeCr: [2.19, 3.11],
+      flatAreaSqft: 3081,
+      possessionYear: 2028,
+      status: "under_construction",
+    },
+  },
+  {
+    reraIds: ["P02400001620"],
+    names: ["my home tarkshya"],
+    sourceClass: "listing",
+    sourceDate: "2026-06-15",
+    sourceUrl: "https://housing.com/in/buy/projects/page/231683-my-home-tarkshya-by-my-home-constructions-pvt-ltd-in-kokapet",
+    facts: {
+      developer: "My Home Group",
+      totalUnits: 660,
+      landAreaAcres: 6,
+      buildings: 4,
+      configurations: ["3 BHK"],
+      sizeRangeSqft: [1957, 2235],
+      pricePerSqft: 11720,
+      flatAreaSqft: 2096,
+      possessionYear: 2025,
+      status: "ready",
+    },
+  },
+];
+
+const TGRERA_VERIFIED_PROMOTERS = [
+  ["P02400002654", "LANSUM EL DORADO", "LANSUM PROPERTIES LLP", "01/04/2026"],
+  ["P02400006086", "RAJAPUSHPA PRISTINIA", "RAJAPUSHPA INFRA PRIVATE LIMITED", "02/03/2026"],
+  ["P02400006711", "THE PRESTIGE CITY HYDERABAD - VILLAS", "PRESTIGE VAISHNAOI PROJECTS Formerly Known as Prestige Projects Pvt Ltd and Others", "31/05/2026"],
+  ["P02400007209", "THE PRESTIGE CITY HYDERABAD - APARTMENTS", "PRESTIGE VAISHNAOI PROJECTS Formerly Known as Prestige Projects Pvt Ltd and Others", "27/05/2026"],
+  ["P01100010708", "Prestige Golden Grove", "Aspire Spaces Tellapur Pvt Ltd formerly Known as Aspire Spaces Tellapur LLP", "28/03/2026"],
+  ["P01100007217", "RAJAPUSHPA PRESIDENTIA", "RAJAPUSHPA PROPERTIES PVT. LTD.", "25/04/2025"],
+  ["P01100003723", "RAJAPUSHPA IMPERIA", "RAJAPUSHPA PROPERTIES PVT. LTD.", "20/05/2026"],
+  ["P01100007180", "RAJAPUSHPA AURELIA", "RAJAPUSHPA PROPERTIES PVT. LTD.", "05/06/2026"],
+  ["P02400002750", "SSD ADITYA NEST", "SREE SURYAA DEVELOPERS", "09/03/2021"],
+  ["P02400003909", "SRM PRIDE", "SRM CONSTRUCTIONS", "22/10/2021"],
+  ["P02400005064", "Ramky One Orbit", "RAMKY ESTATES AND FARMS LTD", "15/07/2024"],
+  ["P02400002550", "MSR S SERENE CITY", "SR Builders and Developers", "16/04/2026"],
+  ["P01100010033", "RAJAPUSHPA SIERRA", "RAJAPUSHPA PROPERTIES PVT. LTD.", "26/12/2025"],
+  ["P02400002418", "TECHPARK", "INSPIRE INFRA", "14/05/2024"],
+  ["P02400003990", "THE VUE RESIDENCES", "RAGHURAM PRADEEP CONSTRUCTIONS (INDIA) LLP", "31/12/2021"],
+  ["P02400006590", "Aparna Aqua", "APARNA INFRAHOUSING PRIVATE LIMITED", "14/04/2026"],
+  ["P02400000359", "BHUVI BLOCK B", "PVR DEVELOPERS INDIA PVT LTD", "01/09/2023"],
+  ["P02400010249", "League City Mall", "LEAGUE ASSOCIATES LLP", "11/11/2025"],
+  ["P02400005469", "MY HOME 99", "HYMA DEVELOPERS PRIVATE LIMITED", "13/04/2026"],
+  ["P02400002976", "KSR Greens", "K Seshagiri Rao & Co", "14/05/2021"],
+  ["P02400006761", "ASBL Loft", "Ashoka Builders India Private Limited", "13/04/2026"],
+  ["P02400005330", "DEEPA SHIKHA", "URBN INFRA", "04/10/2022"],
+  ["P02400007851", "TARANGINI", "PUTTYSONI INFRA LLP", "11/02/2024"],
+  ["P02400004874", "SIGNATURE HORIZON", "PRATIMA REDDY M", "14/03/2025"],
+  ["P02400002325", "MERAKI BOULEVARD", "HARDHIK CONSTRUCTIONS PVT LTD", "17/03/2026"],
+  ["P02400005842", "ELYSIA", "LOTUS HIRIZE PROPERTIES", "26/09/2024"],
+  ["P02400004786", "INSPIRE ARENA", "INSPIRE INFRA", "14/05/2024"],
+  ["P02400006723", "URBAN SQUARE", "RR & EIPL PRIVATE LIMITED", "04/07/2024"],
+  ["P02400008156", "Marvel", "M/s GREENSPACE HOUSING AND ENGINEERS PRIVATE LIMITED", "20/04/2024"],
+  ["P02400005315", "ELEMENTAL337", "ELEMENTAL REALTY PRIVATE LIMITED", "17/10/2022"],
+  ["P02400005504", "PRIME PLATINA", "Prime Villas Pvt Ltd", "03/11/2022"],
+  ["P01100010650", "ZUARI GANGOTHRI TRIBHUJA PHASE - 3, A, B, C TOWERS AND CLUB HOUSE", "GANGOTHRI INFRAEDGE PRIVATE LIMITED", "29/05/2026"],
+  ["P01100010652", "ZUARI GANGOTHRI TRIBHUJA PHASE - 2 - D, E, H TOWERS", "GANGOTHRI INFRAEDGE PRIVATE LIMITED", "29/05/2026"],
+  ["P01100010651", "ZUARI GANGOTHRI TRIBHUJA PHASE-1 - F, G, I TOWERS", "GANGOTHRI INFRAEDGE PRIVATE LIMITED", "29/05/2026"],
+  ["P02400010871", "TRUMP TOWERS HYDERABAD", "IRA THE EDGE DEVELOPERS LLP", "16/05/2026"],
+  ["P02400003566", "JAYABHERI THE NIRVANA", "JAYABHERI PROPERTIES PRIVATE IMITED", "27/03/2026"],
+  ["P02400008328", "SVS AMPLE HOMES-BLOCK-D", "SVS INFRACON PVT LTD", "15/04/2026"],
+  ["P02400003653", "Hyderabad One", "Sensation Infracon Private Limited", "10/06/2025"],
+  ["P02400007005", "RAGHAVENDRAs PANCHAJANYA HEIGHTS", "Raghavendra Neelima Constructions", "14/04/2026"],
+  ["P02400003071", "ASBL SPECTRA", "ASHOKA BUILDERS INDIA PRIVATE LIMITED", "17/04/2026"],
+  ["P02400003690", "ETERNA", "PHOENIX TECHNO BUILD PVT.LTD.", "05/11/2025"],
+  ["P02400010797", "SAANVI THE NIRAVANA", "M/s SAANVI INFRA DEVELOPERS", "17/04/2026"],
+  ["P02400000345", "Vazhraa Vihhari", "Vazhraa Nirmaan Private Limited", "17/04/2026"],
+  ["P02400009684", "ASBL BROADWAY", "Ashoka Builders India Private Limited", "14/04/2026"],
+  ["P02400010351", "SUNSHINE TERRA", "SUNSHINE HOUSING", "05/12/2025"],
+  ["P02400003719", "Souhiti SVR Mansion", "Souhiti Infra Projects Private Limited", "24/07/2025"],
+  ["P02400002701", "SRINIJA", "SRINIJA CONSTRUCTIONS", "08/03/2021"],
+  ["P02400004412", "AMBIENCE PARK VIEW", "Archon Buildtech Private Limited", "04/05/2026"],
+  ["P02400004106", "Luxurio 75 Residences", "SHREE KAMALA ESTATES LLP", "24/10/2024"],
+  ["P01100007008", "MARVELLA", "BRICKS RAMABHUPAL PROJECTS LLP", "07/04/2026"],
+  ["P02400005098", "VAJRAM IXORA", "VAJRAM CONSTRUCTIONS PVT LTD", "21/05/2026"],
+  ["P02400005624", "SREE INFRAS ALTAIR", "SREE INFRA PROJECTS", "12/10/2023"],
+  ["P01100006408", "AASTHA GARDENIA", "AASTHA GREEN HOMES", "15/10/2024"],
+  ["P02400007507", "SUKHII TATVA", "M/s. SUKHII PROJECTS LLP", "22/02/2025"],
+  ["P02400009227", "Godrej Madison Avenue", "GODREJ PROPERTIES LIMITED", "17/04/2026"],
+  ["P02400010268", "Ambience Beaumonde", "KONCEPT LAKE VIEW LLP", "11/11/2025"],
+  ["P01100008979", "SR ELEGANCE", "SR GROUP", "18/10/2024"],
+  ["P02400010208", "NAVANAAMI ONE", "NAVANAAMI PROJECTS PVT LTD", "15/06/2026"],
+  ["P02400010614", "APR OLYMPIA", "APR GROUP", "02/03/2026"],
+  ["P02400009940", "AMARIS BY KURRA INFRA", "M/s. KURRA INFRA LLP", "09/05/2026"],
+  ["P02400005693", "GAHANA", "SUPADHA CONSTRUCTIONS PRIVATE LIMITED", "16/02/2024"],
+  ["P02400006504", "TRENDSET ALLURE", "TRENDSET ALLURE LLP", "16/04/2025"],
+  ["P02400001457", "RV ANKURA", "R.V. Constructions", "19/11/2019"],
+  ["P02400004864", "INFOCITY MARVEL", "INFO CITY INFRATECH", "10/11/2023"],
+  ["P02400004729", "RADHA KRISHNA TOWERS", "SREE RAMA DEVELOPERS", "10/04/2025"],
+  ["P02400000405", "MUPPA AKSHAJA INSIGNIA", "MUPPA AKSHAJA PROJECTS PRIVATE LIMITED", "15/06/2022"],
+  ["P02400001255", "AAYKON", "S A DEVELOPERS", "21/09/2019"],
+  ["P02400007676", "MEGALEIO", "NAVANAAMI PROJECTS PVT LTD", "21/11/2025"],
+  ["P02400010393", "SRINILAYAM I", "INDIVARA CONSTRUCTIONS LLP", "15/04/2026"],
+  ["P02400000456", "EMPIRE INSIGNIA", "EMPIRE DELTA PROJECTS LLP", "26/05/2025"],
+  ["P02400000042", "Accurate Wind Chimes", "Accurate Green Meadows", "21/07/2022"],
+  ["P02400000992", "NAKSHATRA PRISTINE", "GANGOTHRI DEVELOPERS", "04/10/2024"],
+  ["P02400010359", "SPECTRUM MARK", "SPECTRUM CONSTRUCTIONS", "03/12/2025"],
+  ["P02400001939", "GKRS BLISS I", "GKRS Properties LLP", "26/05/2023"],
+  ["P02400005041", "SURYA VITA NEST", "UPPALAPATI CONSTRUCTIONS OPC PRIVATE LIMITED", "24/11/2023"],
+  ["P02400010833", "WATER LEAF", "ANUHAR HOMES PRIVATE LIMITED", "08/05/2026"],
+  ["P02400008532", "VIDHA", "AURA HOMES AND CONSTRUCTIONS PVT LTD", "02/02/2026"],
+  ["P02400007166", "LOTUS ASPIRA", "LOTUS INFRA PROJECTS", "20/10/2023"],
+  ["P01100004280", "ABODE M J LAKEVIEW", "ABODE DEVELOPERS", "14/10/2024"],
+  ["P01100003785", "AVANTIKAS ESPINO", "M/S.AVANTIKA PRIDEWALLS", "26/02/2026"],
+  ["P02400005475", "VERTEX VIRAAT", "VERTEX HOMES PRIVATE LIMITED", "15/04/2026"],
+  ["P02500000189", "Hillcrest Phase 1", "Pacifica India Projects Pvt Ltd", "29/07/2022"],
+  ["P01100001148", "Aakriti Esta D block", "AAKRITI CONSTRUCTIONS AND DEVELOPERS PRIVATE LIMITED", "06/09/2024"],
+  ["P02400000131", "Aakriti Miro A Block", "AAKRITI CONSTRUCTIONS AND DEVELOPERS PRIVATE LIMITED", "18/01/2024"],
+  ["P02400001913", "PNP TOWERS", "M/S ARPITHA CONSTRUCTIONS", "12/06/2020"],
+  ["P02400000630", "Hillcrest Phase 2", "Pacifica India Projects Pvt Ltd", "25/07/2020"],
+];
+
 const DEVELOPER_HINTS = [
   ["Prestige Group", /prestige/i],
   ["Aparna Constructions", /aparna/i],
@@ -290,6 +495,172 @@ function findDirectPrice(normalizedName) {
   );
 }
 
+function sourceDomain(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+function normalizeVerifiedFact(item) {
+  return {
+    ...item.facts,
+    sourceClass: item.sourceClass,
+    sourceDate: item.sourceDate,
+    sourceUrl: item.sourceUrl,
+    sourceDomain: sourceDomain(item.sourceUrl),
+  };
+}
+
+function isoDateFromTgrera(value) {
+  const match = String(value ?? "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return LAST_CHECKED;
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
+function findTgreraPromoterFact(reraId) {
+  const normalizedRera = normalizeName(reraId);
+  const match = TGRERA_VERIFIED_PROMOTERS.find(([id]) => normalizeName(id) === normalizedRera);
+  if (!match) return undefined;
+  const [id, projectName, promoterName, lastModified] = match;
+  const sourceUrl = `${TGRERA_SEARCH_URL}?CertficateNo=${encodeURIComponent(id)}`;
+
+  return {
+    developer: promoterName,
+    tgreraProjectName: projectName,
+    sourceClass: "rera",
+    sourceDate: isoDateFromTgrera(lastModified),
+    sourceUrl,
+    sourceDomain: sourceDomain(sourceUrl),
+  };
+}
+
+function findVerifiedFact({ reraId, name }) {
+  const normalizedRera = normalizeName(reraId);
+  const normalizedProjectName = normalizeName(name);
+  const match = VERIFIED_PROJECT_FACTS.find((item) => {
+    const matchesRera = normalizedRera && item.reraIds?.some((id) => normalizeName(id) === normalizedRera);
+    const matchesName = item.names.some((candidate) => {
+      const normalizedCandidate = normalizeName(candidate);
+      return normalizedProjectName === normalizedCandidate || normalizedProjectName.includes(normalizedCandidate);
+    });
+    return matchesRera || matchesName;
+  });
+
+  return match ? normalizeVerifiedFact(match) : findTgreraPromoterFact(reraId);
+}
+
+function sourceForVerifiedFact(fact, label = "Verified project facts") {
+  return {
+    label,
+    url: fact.sourceUrl,
+    type: fact.sourceClass,
+    sourceDate: fact.sourceDate,
+    sourceDomain: fact.sourceDomain,
+  };
+}
+
+function parseTgreraPromoterFact(html, reraId) {
+  const row = [...html.matchAll(/<tr>\s*<td>1<\/td>[\s\S]*?<td>([\s\S]*?)<\/td>\s*<td>([\s\S]*?)<\/td>[\s\S]*?<td>(\d{2}\/\d{2}\/\d{4})/g)][0];
+  if (!row) return undefined;
+  const sourceUrl = `${TGRERA_SEARCH_URL}?CertficateNo=${encodeURIComponent(reraId)}`;
+
+  return {
+    developer: compact(row[2].replace(/<[^>]+>/g, "")),
+    tgreraProjectName: compact(row[1].replace(/<[^>]+>/g, "")),
+    sourceClass: "rera",
+    sourceDate: isoDateFromTgrera(row[3]),
+    sourceUrl,
+    sourceDomain: sourceDomain(sourceUrl),
+  };
+}
+
+async function fetchTgreraPromoterFact(reraId) {
+  if (!reraId) return undefined;
+  const sourceUrl = `${TGRERA_SEARCH_URL}?CertficateNo=${encodeURIComponent(reraId)}`;
+  const html = await fetchText(sourceUrl);
+  return parseTgreraPromoterFact(html, reraId);
+}
+
+async function enrichWithTgreraPromoterFacts(projects) {
+  const cache = new Map();
+  for (const project of projects) {
+    if (!project.reraId || project.verifiedFacts) continue;
+    let fact = cache.get(project.reraId);
+    if (fact === undefined) {
+      try {
+        fact = await fetchTgreraPromoterFact(project.reraId);
+      } catch (error) {
+        fact = null;
+        project.notes += ` TGRERA promoter verification failed during sync: ${error.message}.`;
+      }
+      cache.set(project.reraId, fact);
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    }
+    if (!fact) continue;
+
+    const source = sourceForVerifiedFact(fact, "TGRERA promoter verification");
+    if (!project.sources.some((item) => item.url === source.url)) project.sources.push(source);
+
+    const developerMismatch = mismatch("developer", project.developer, fact.developer, fact.sourceUrl);
+    project.developer = fact.developer;
+    project.verifiedFacts = fact;
+    project.fields.developer = field(
+      fact.developer,
+      "rera",
+      "medium",
+      [source],
+      "Developer/promoter is verified from the TGRERA project search result for this RERA ID.",
+      developerMismatch.severity === "material" ? [warningFromMismatch(developerMismatch)] : [],
+    );
+    if (developerMismatch.severity === "material") {
+      project.dataMismatches = [...(project.dataMismatches ?? []), developerMismatch];
+    }
+    project.confidence = deriveConfidenceBreakdown(project.fields);
+    project.dataConfidence = project.confidence.ranking;
+  }
+}
+
+function sourcedAveragePriceCr(fact) {
+  if (!fact) return undefined;
+  if (!fact.priceRangeCr) return undefined;
+  return Number(((fact.priceRangeCr[0] + fact.priceRangeCr[1]) / 2).toFixed(2));
+}
+
+function sourcedFlatAreaSqft(fact) {
+  if (!fact) return undefined;
+  if (fact.flatAreaSqft) return fact.flatAreaSqft;
+  if (!fact.sizeRangeSqft) return undefined;
+  return Math.round((fact.sizeRangeSqft[0] + fact.sizeRangeSqft[1]) / 2);
+}
+
+function materialDifference(fieldName, generatedValue, verifiedValue) {
+  if (generatedValue === undefined || verifiedValue === undefined) return false;
+  if (Array.isArray(generatedValue) && Array.isArray(verifiedValue)) {
+    return Math.abs(generatedValue[0] - verifiedValue[0]) >= 0.1 || Math.abs(generatedValue[1] - verifiedValue[1]) >= 0.1;
+  }
+  if (typeof generatedValue === "number" && typeof verifiedValue === "number") {
+    const threshold = fieldName === "totalUnits" ? Math.max(50, verifiedValue * 0.08) : fieldName === "possessionYear" ? 0 : verifiedValue * 0.08;
+    return Math.abs(generatedValue - verifiedValue) > threshold;
+  }
+  return String(generatedValue) !== String(verifiedValue);
+}
+
+function mismatch(fieldName, generatedValue, verifiedValue, sourceUrl) {
+  return {
+    field: fieldName,
+    generatedValue,
+    verifiedValue,
+    sourceUrl,
+    severity: materialDifference(fieldName, generatedValue, verifiedValue) ? "material" : "info",
+  };
+}
+
+function warningFromMismatch(item) {
+  return `Verified source ${item.severity === "material" ? "materially differs from" : "updates"} generated ${item.field}: ${JSON.stringify(item.generatedValue)} -> ${JSON.stringify(item.verifiedValue)}.`;
+}
+
 function textFor(row) {
   return [
     row.Name_of_Project,
@@ -479,6 +850,56 @@ function deriveRowConfidence(fields) {
   return "low";
 }
 
+function confidenceScore(fieldValue) {
+  return { high: 1, medium: 0.74, low: 0.38 }[fieldValue?.confidence] ?? 0.38;
+}
+
+function confidenceBand(score) {
+  if (score >= 0.82) return "high";
+  if (score >= 0.58) return "medium";
+  return "low";
+}
+
+function weightedConfidence(pairs) {
+  const totalWeight = pairs.reduce((sum, [, weight]) => sum + weight, 0);
+  const score = pairs.reduce((sum, [fieldValue, weight]) => sum + confidenceScore(fieldValue) * weight, 0) / totalWeight;
+  return confidenceBand(score);
+}
+
+function deriveConfidenceBreakdown(fields) {
+  const identity = weightedConfidence([
+    [fields.name, 0.34],
+    [fields.reraId, 0.33],
+    [fields.developer, 0.33],
+  ]);
+  const location = weightedConfidence([
+    [fields.location, 0.28],
+    [fields.corridor, 0.24],
+    [fields.lat, 0.24],
+    [fields.lng, 0.24],
+  ]);
+  const pricing = weightedConfidence([
+    [fields.averageFlatPriceCr, 0.34],
+    [fields.priceRangeCr, 0.28],
+    [fields.pricePerSqft, 0.22],
+    [fields.flatAreaSqft, 0.16],
+  ]);
+  const scale = weightedConfidence([
+    [fields.totalUnits, 0.8],
+    [fields.segment, 0.2],
+  ]);
+  const ranking = weightedConfidence([
+    [fields.totalUnits, 0.34],
+    [fields.averageFlatPriceCr, 0.26],
+    [fields.status, 0.14],
+    [fields.possessionYear, 0.12],
+    [fields.developer, 0.08],
+    [fields.corridor, 0.06],
+  ]);
+
+  return { identity, location, pricing, scale, ranking };
+}
+
 function coordinateWarnings(lat, lng, sourceKind, corridor, location) {
   const warnings = [];
   if (Math.abs(lat - 18.1124372) < 0.0001 && Math.abs(lng - 79.0192997) < 0.0001) {
@@ -534,7 +955,18 @@ function rowIdentity(row) {
 }
 
 function supplementalToProject(item) {
-  const directPrice = item.flatCostCr && item.flatAreaSqft
+  const verifiedFact = findVerifiedFact({ reraId: item.reraId, name: item.name });
+  const verifiedSource = verifiedFact ? sourceForVerifiedFact(verifiedFact) : undefined;
+  const verifiedAverageFlatPriceCr = sourcedAveragePriceCr(verifiedFact);
+  const verifiedFlatAreaSqft = sourcedFlatAreaSqft(verifiedFact);
+  const directPrice = verifiedAverageFlatPriceCr && verifiedFlatAreaSqft
+    ? {
+        range: verifiedFact.priceRangeCr,
+        flatCostCr: verifiedAverageFlatPriceCr,
+        flatAreaSqft: verifiedFlatAreaSqft,
+        label: "Verified project facts",
+      }
+    : item.flatCostCr && item.flatAreaSqft
     ? {
         range: item.priceRangeCr,
         flatCostCr: item.flatCostCr,
@@ -551,36 +983,51 @@ function supplementalToProject(item) {
       type: "listing",
     },
   ];
+  if (verifiedSource && !sources.some((source) => source.url === verifiedSource.url)) sources.push(verifiedSource);
   const coordinateNote = "Supplemental coordinate is carried from listing/manual project research because the live TGRERA GIS feed omitted the project or exposed unusable coordinates.";
-  const priceSources = directPrice ? sources : [];
+  const priceSources = verifiedSource ? [verifiedSource] : directPrice ? sources : [];
+  const effectiveDeveloper = verifiedFact?.developer ?? item.developer;
+  const effectiveUnits = verifiedFact?.totalUnits ?? item.totalUnits;
+  const effectiveStatus = verifiedFact?.status ?? item.status;
+  const effectivePossessionYear = verifiedFact?.possessionYear ?? item.possessionYear;
+  const dataMismatches = [
+    verifiedFact?.developer ? mismatch("developer", item.developer, verifiedFact.developer, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.totalUnits ? mismatch("totalUnits", item.totalUnits, verifiedFact.totalUnits, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.status ? mismatch("status", item.status, verifiedFact.status, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.possessionYear ? mismatch("possessionYear", item.possessionYear, verifiedFact.possessionYear, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.priceRangeCr && item.priceRangeCr ? mismatch("priceRangeCr", item.priceRangeCr, verifiedFact.priceRangeCr, verifiedFact.sourceUrl) : undefined,
+  ].filter(Boolean).filter((item) => item.severity === "material");
   const fields = {
     name: field(item.name, "listing", "medium", sources, "Project name is from the supplemental listing/source record."),
-    developer: field(item.developer, "listing", "medium", sources, "Developer is from supplemental listing/source research."),
+    developer: field(effectiveDeveloper, verifiedFact?.developer ? verifiedFact.sourceClass : "listing", verifiedFact?.developer ? "medium" : "medium", verifiedFact?.developer ? [verifiedSource] : sources, verifiedFact?.developer ? "Developer is from verified project facts." : "Developer is from supplemental listing/source research."),
     location: field(item.location, "listing", "medium", sources, "Location is from supplemental listing/source research."),
     corridor: field(item.corridor, "heuristic", "low", sources, "Corridor is manually assigned from the project locality for map grouping."),
     lat: field(item.lat, "manual_override", "medium", sources, coordinateNote, coordinateWarnings(item.lat, item.lng, "manual_override", item.corridor, item.location)),
     lng: field(item.lng, "manual_override", "medium", sources, coordinateNote, coordinateWarnings(item.lat, item.lng, "manual_override", item.corridor, item.location)),
-    totalUnits: field(item.totalUnits, "listing", "medium", sources, "Unit count comes from supplemental listing/source research and should be rechecked against official approvals where possible."),
-    status: field(item.status, "listing", "medium", sources, "Status comes from supplemental listing/source research."),
+    totalUnits: field(effectiveUnits, verifiedFact?.totalUnits ? verifiedFact.sourceClass : "listing", "medium", verifiedFact?.totalUnits ? [verifiedSource] : sources, verifiedFact?.totalUnits ? "Unit count is from verified project facts." : "Unit count comes from supplemental listing/source research and should be rechecked against official approvals where possible."),
+    status: field(effectiveStatus, verifiedFact?.status ? verifiedFact.sourceClass : "listing", "medium", verifiedFact?.status ? [verifiedSource] : sources, verifiedFact?.status ? "Status is from verified project facts." : "Status comes from supplemental listing/source research."),
     segment: field(segment, directPrice ? "computed" : "heuristic", directPrice ? "medium" : "low", priceSources, directPrice ? "Segment is computed from sourced average flat price." : "Segment is unknown because no defensible price source is available."),
-    possessionYear: field(item.possessionYear, "listing", "medium", sources, "Possession year comes from supplemental listing/source research."),
+    possessionYear: field(effectivePossessionYear, verifiedFact?.possessionYear ? verifiedFact.sourceClass : "listing", "medium", verifiedFact?.possessionYear ? [verifiedSource] : sources, verifiedFact?.possessionMonth ? `Possession is from verified project facts: ${verifiedFact.possessionMonth} ${verifiedFact.possessionYear}.` : verifiedFact?.possessionYear ? "Possession year is from verified project facts." : "Possession year comes from supplemental listing/source research."),
     ...(item.reraId ? { reraId: field(item.reraId, "listing", "medium", sources, "RERA ID is from supplemental listing/source research.") } : {}),
   };
 
   const project = {
     id: `${slugify(item.name)}-${normalizeName(item.reraId) || "supplemental"}`,
     name: item.name,
-    developer: item.developer,
+    developer: effectiveDeveloper,
     location: item.location,
     corridor: item.corridor,
     lat: item.lat,
     lng: item.lng,
-    totalUnits: item.totalUnits,
-    status: item.status,
+    totalUnits: effectiveUnits,
+    status: effectiveStatus,
     segment,
-    possessionYear: item.possessionYear,
+    possessionYear: effectivePossessionYear,
     reraId: item.reraId,
     dataConfidence: "low",
+    confidence: deriveConfidenceBreakdown(fields),
+    ...(verifiedFact ? { verifiedFacts: verifiedFact } : {}),
+    ...(dataMismatches.length ? { dataMismatches } : {}),
     fields,
     sources,
     notes: directPrice
@@ -599,7 +1046,8 @@ function supplementalToProject(item) {
     project.fields.flatAreaSqft = field(directPrice.flatAreaSqft, "listing", "medium", priceSources, "Representative flat area comes from listing research.");
     project.fields.pricePerSqft = field(pricePerSqft, "computed", "medium", priceSources, "Computed as average flat price divided by representative flat area.");
   }
-  project.dataConfidence = deriveRowConfidence(project.fields);
+  project.confidence = deriveConfidenceBreakdown(project.fields);
+  project.dataConfidence = project.confidence.ranking;
 
   return project;
 }
@@ -608,52 +1056,86 @@ function toProject(row, index) {
   const name = compact(row.Name_of_Project);
   const normalized = normalizeName(name);
   const corridor = inferCorridor(row);
-  const directPrice = findDirectPrice(normalized);
-  const status = inferStatus(row.Application_No);
-  const possessionYear = inferPossessionYear(status, row.Application_No);
+  const applicationNo = compact(row.Application_No);
+  const verifiedFact = findVerifiedFact({ reraId: applicationNo, name });
+  const verifiedSource = verifiedFact ? sourceForVerifiedFact(verifiedFact) : undefined;
+  const verifiedAverageFlatPriceCr = sourcedAveragePriceCr(verifiedFact);
+  const verifiedFlatAreaSqft = sourcedFlatAreaSqft(verifiedFact);
+  const directPrice = verifiedAverageFlatPriceCr && verifiedFlatAreaSqft
+    ? {
+        range: verifiedFact.priceRangeCr,
+        flatCostCr: verifiedAverageFlatPriceCr,
+        flatAreaSqft: verifiedFlatAreaSqft,
+        label: "Verified project facts",
+      }
+    : findDirectPrice(normalized);
+  const generatedStatus = inferStatus(row.Application_No);
+  const status = verifiedFact?.status ?? generatedStatus;
+  const generatedPossessionYear = inferPossessionYear(generatedStatus, row.Application_No);
+  const possessionYear = verifiedFact?.possessionYear ?? generatedPossessionYear;
   const estimatedPrice = directPrice ? undefined : estimatePricing(row, corridor, status);
   const pricePerSqft = directPrice
     ? perSqftFromFlat(directPrice.flatCostCr, directPrice.flatAreaSqft)
     : estimatedPrice.pricePerSqft;
   const segment = directPrice ? inferSegment(directPrice.flatCostCr) : estimatedPrice.segment;
-  const totalUnits = inferTotalUnits(row, corridor, segment);
+  const generatedUnits = inferTotalUnits(row, corridor, segment);
+  const totalUnits = verifiedFact?.totalUnits ?? generatedUnits;
   const location = inferLocation(row);
-  const applicationNo = compact(row.Application_No);
   const sources = [sourceForRera(row)];
   const reraSource = sources[0];
   const marketSource = sourceForMarket(`${corridor} pricing estimate`);
 
-  if (directPrice) {
+  if (verifiedSource) {
+    sources.push(verifiedSource);
+  } else if (directPrice) {
     sources.push({
       label: directPrice.label,
       url: "https://www.squareyards.com/rera-registered-projects-in-hyderabad",
       type: "listing",
+      sourceDate: LAST_CHECKED,
+      sourceDomain: "squareyards.com",
     });
   } else {
     sources.push(marketSource);
   }
   const priceSources = directPrice ? [sources[1]] : [marketSource];
+  const effectiveDeveloper = verifiedFact?.developer ?? inferDeveloper(row);
+  const dataMismatches = [
+    verifiedFact?.developer ? mismatch("developer", inferDeveloper(row), verifiedFact.developer, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.totalUnits ? mismatch("totalUnits", generatedUnits, verifiedFact.totalUnits, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.status ? mismatch("status", generatedStatus, verifiedFact.status, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.possessionYear ? mismatch("possessionYear", generatedPossessionYear, verifiedFact.possessionYear, verifiedFact.sourceUrl) : undefined,
+    verifiedFact?.priceRangeCr && estimatedPrice?.priceRangeCr ? mismatch("priceRangeCr", estimatedPrice.priceRangeCr, verifiedFact.priceRangeCr, verifiedFact.sourceUrl) : undefined,
+  ].filter(Boolean).filter((item) => item.severity === "material");
   const coordinateNote = "Coordinate is from the live TGRERA GIS feed and passed placeholder/bounding-box validation.";
   const fields = {
     name: field(name, "rera_gis", "high", [reraSource], "Project name is from the live TGRERA GIS feed."),
-    developer: inferDeveloper(row).startsWith("TG RERA promoter")
-      ? field(inferDeveloper(row), "heuristic", "low", [reraSource], "Developer name is not exposed by the public GIS feed; this is a promoter user ID fallback.")
-      : field(inferDeveloper(row), "heuristic", "low", [reraSource], "Developer is inferred from the project name because the public GIS feed does not expose promoter name."),
+    developer: verifiedFact?.developer
+      ? field(effectiveDeveloper, verifiedFact.sourceClass, "medium", [verifiedSource], "Developer is from verified project facts.")
+      : inferDeveloper(row).startsWith("TG RERA promoter")
+      ? field(effectiveDeveloper, "heuristic", "low", [reraSource], "Developer name is not exposed by the public GIS feed; this is a promoter user ID fallback.")
+      : field(effectiveDeveloper, "heuristic", "low", [reraSource], "Developer is inferred from the project name because the public GIS feed does not expose promoter name."),
     location: field(location, "rera_gis", "high", [reraSource], "Location is from TGRERA GIS locality/village/taluka/district fields."),
     corridor: field(corridor, "heuristic", "low", [reraSource], "Corridor is inferred from TGRERA locality text using configured corridor keyword rules."),
     lat: field(Number(row.lat), "rera_gis", "high", [reraSource], coordinateNote, coordinateWarnings(Number(row.lat), Number(row.lng), "rera_gis", corridor, textFor(row))),
     lng: field(Number(row.lng), "rera_gis", "high", [reraSource], coordinateNote, coordinateWarnings(Number(row.lat), Number(row.lng), "rera_gis", corridor, textFor(row))),
-    totalUnits: field(totalUnits, "heuristic", "low", [reraSource], "Estimated because the public TGRERA GIS feed does not expose unit counts. Heuristic uses corridor base, inferred segment, large-project name cues, and GIS row id."),
-    status: field(status, "heuristic", "low", [reraSource], "Estimated from the numeric range of the RERA application number; verify against the project certificate before operational use."),
+    totalUnits: verifiedFact?.totalUnits
+      ? field(totalUnits, verifiedFact.sourceClass, "medium", [verifiedSource], "Unit count is from verified project facts.", dataMismatches.filter((item) => item.field === "totalUnits").map(warningFromMismatch))
+      : field(totalUnits, "heuristic", "low", [reraSource], "Estimated because the public TGRERA GIS feed does not expose unit counts. Heuristic uses corridor base, inferred segment, large-project name cues, and GIS row id."),
+    status: verifiedFact?.status
+      ? field(status, verifiedFact.sourceClass, "medium", [verifiedSource], "Status is from verified project facts.", dataMismatches.filter((item) => item.field === "status").map(warningFromMismatch))
+      : field(status, "heuristic", "low", [reraSource], "Estimated from the numeric range of the RERA application number; verify against the project certificate before operational use."),
     segment: field(segment, directPrice ? "computed" : "corridor_model", directPrice ? "medium" : "low", priceSources, directPrice ? "Segment is computed from listing-backed average flat price." : "Segment is computed from corridor-model estimated average flat price."),
-    possessionYear: field(possessionYear, "heuristic", "low", [reraSource], "Estimated from inferred status and RERA application-number range; verify against certificate or developer source."),
+    possessionYear: verifiedFact?.possessionYear
+      ? field(possessionYear, verifiedFact.sourceClass, "medium", [verifiedSource], verifiedFact.possessionMonth ? `Possession is from verified project facts: ${verifiedFact.possessionMonth} ${verifiedFact.possessionYear}.` : "Possession year is from verified project facts.", dataMismatches.filter((item) => item.field === "possessionYear").map(warningFromMismatch))
+      : field(possessionYear, "heuristic", "low", [reraSource], "Estimated from inferred status and RERA application-number range; verify against certificate or developer source."),
     reraId: field(applicationNo, "rera_gis", "high", [reraSource], "RERA ID is from the live TGRERA GIS feed."),
   };
 
   const project = {
     id: `${slugify(name) || "tgrera-project"}-${applicationNo.toLowerCase() || index + 1}`,
     name,
-    developer: inferDeveloper(row),
+    developer: effectiveDeveloper,
     location,
     corridor,
     lat: Number(row.lat),
@@ -664,6 +1146,9 @@ function toProject(row, index) {
     possessionYear,
     reraId: applicationNo,
     dataConfidence: "low",
+    confidence: deriveConfidenceBreakdown(fields),
+    ...(verifiedFact ? { verifiedFacts: verifiedFact } : {}),
+    ...(dataMismatches.length ? { dataMismatches } : {}),
     fields,
     sources,
     notes: directPrice
@@ -692,7 +1177,8 @@ function toProject(row, index) {
     project.fields.flatAreaSqft = field(estimatedPrice.flatAreaSqft, "corridor_model", "low", priceSources, `Estimated from the ${corridor} area model and inferred size segment.`);
     project.fields.pricePerSqft = field(pricePerSqft, "computed", "low", priceSources, "Computed from estimated average flat price and estimated flat area.");
   }
-  project.dataConfidence = deriveRowConfidence(project.fields);
+  project.confidence = deriveConfidenceBreakdown(project.fields);
+  project.dataConfidence = project.confidence.ranking;
 
   return project;
 }
@@ -809,6 +1295,7 @@ async function main() {
     .map(({ row }, index) => toProject(row, index));
   const candidates = [...supplementalProjects, ...gisProjects];
   addDuplicateCoordinateWarnings(candidates);
+  await enrichWithTgreraPromoterFacts(candidates);
 
   validate(candidates);
 
@@ -860,6 +1347,40 @@ function fetchJson(url) {
 
     request.setTimeout(30000, () => {
       request.destroy(new Error("TGRERA GIS request timed out"));
+    });
+    request.on("error", reject);
+  });
+}
+
+function fetchText(url) {
+  return new Promise((resolve, reject) => {
+    const request = https.get(
+      url,
+      {
+        rejectUnauthorized: false,
+        headers: {
+          "accept": "text/html,application/xhtml+xml,*/*",
+          "user-agent": "hyd-project-opportunity-map/0.1 data verification",
+        },
+      },
+      (response) => {
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          response.resume();
+          reject(new Error(`TGRERA verification request failed: ${response.statusCode}`));
+          return;
+        }
+
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => {
+          body += chunk;
+        });
+        response.on("end", () => resolve(body));
+      },
+    );
+
+    request.setTimeout(15000, () => {
+      request.destroy(new Error("TGRERA verification request timed out"));
     });
     request.on("error", reject);
   });
